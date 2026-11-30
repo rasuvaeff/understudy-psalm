@@ -210,12 +210,10 @@ final class WireShape
         // between 6.19 and 7.x.
         $definite = [];
         $possible = [];
-        $first = true;
 
         foreach ($type->getAtomicTypes() as $atomic) {
             if ($atomic instanceof TArray && $atomic->isEmptyArray()) {
                 $definite = [];
-                $first = false;
 
                 continue;
             }
@@ -235,18 +233,11 @@ final class WireShape
                 }
             }
 
-            if ($first) {
-                $definite = $always;
-                $first = false;
-
-                continue;
-            }
-
-            foreach (array_keys($definite) as $key) {
-                if (!isset($always[$key])) {
-                    unset($definite[$key]);
-                }
-            }
+            // Every array atomic has the key "array" in Psalm's Union,
+            // so there can be only one here. A union of array shapes has
+            // already been combined into optional properties; intersecting
+            // keys across imagined separate array atomics is unreachable.
+            $definite = $always;
         }
 
         return ['definite' => $definite, 'possible' => $possible, 'open' => false];

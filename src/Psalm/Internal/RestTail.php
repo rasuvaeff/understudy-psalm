@@ -81,12 +81,9 @@ final class RestTail
      */
     public static function message(int $length): string
     {
-        return sprintf(
-            'The last %d arguments are all `Arg::any()` and can be one `Arg::rest()`. '
-            . 'The method has no variadic parameter, so `rest()` matches exactly the same calls '
-            . 'and says outright that the arguments from here on do not matter.',
-            $length,
-        );
+        // Keep the format's operands on the executable return line so pcov
+        // attributes their mutants to the tests that assert this diagnostic.
+        return sprintf('The last %d arguments are all `Arg::any()` and can be one `Arg::rest()`. ' . 'The method has no variadic parameter, so `rest()` matches exactly the same calls ' . 'and says outright that the arguments from here on do not matter.', $length, );
     }
 
     /**
