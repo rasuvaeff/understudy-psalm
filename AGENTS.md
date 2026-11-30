@@ -84,6 +84,25 @@ make test-integration
   The script itself lives in the core repository (`understudy/bin/consumer-smoke`) —
   one copy, checked out by this workflow; run the whole family from local
   checkouts with `bin/understudy-consumer-smoke` in the workspace repository.
+- **The mutation gate includes uncovered source.** `composer mutation` uses
+  `--with-uncovered`, the Unit suite, and the existing `minMsi: 97` threshold.
+  `HookAnalysisTest` runs real Psalm inside Testo's coverage process; the CLI
+  integration suite cannot supply that coverage from its child processes.
+  Both execute the diagnostic contracts in `tests/Support/MatcherReports`.
+  Focused event and type tests cover uncertainty and boundary cases without
+  booting the full analyser for each assertion. Keep backend internals inside
+  `tests/Support`; production hooks use public Psalm APIs only.
+- **Known mutation equivalents stay visible.** Remaining survivors include
+  `ScopeIndex`'s equal-bound order, `isset` maps whose boolean values are never
+  read, redundant guards whose removal reaches the same refusal, reindexing
+  arrays consumed only by `foreach`, and PHP warnings followed by the same
+  null/false result. The anonymous visitor's property initializer can still
+  be `Not Covered` because it has no pcov opcode; do not exclude source files
+  to hide it. The `RestTail` loop mutant really does not terminate.
+- **Array unions already have one array atomic.** `Union` keys `TArray` and
+  `TKeyedArray` as `array` on supported Psalm 6.x/7.x versions. `WireShape`
+  reads the combined shape's optional keys; do not recreate an intersection
+  across separate array atomics that a real Union cannot retain.
 - **CI workflows are SHA-pinned**; never revert to floating `@vN` tags.
 
 ## When you finish

@@ -8,10 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## Unreleased
 
 - **Fixed:** compatibility with Psalm 7.24, which deprecates
-  `Union::isSingle()` (removal in Psalm 8). The single-type check now picks
-  `isSingleAtomic()` on Psalm >= 7.23 and falls back to `isSingle()` on
-  older 6.x/7.x, called through a non-resolvable member name — one plugin
-  build stays green across the whole `^6.19 || ^7.0` range.
+  `Union::isSingle()` (removal in Psalm 8). The single-type check now counts
+  `getAtomicTypes()`, a public API shared by the supported Psalm 6.x/7.x
+  versions, before reading the single atomic type.
 
 ## 1.3.1 — 2026-11-22
 

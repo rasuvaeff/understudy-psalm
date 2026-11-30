@@ -18,6 +18,28 @@ use Testo\Test;
 #[Covers(Plugin::class)]
 final class PluginTest
 {
+    public function registersEveryHookAndDefaultsSuggestionsToInformation(): void
+    {
+        $env = new \Rasuvaeff\Understudy\Psalm\Tests\Support\HookEnvironment('1;');
+        $registration = new \Rasuvaeff\Understudy\Psalm\Tests\Support\RecordingRegistration();
+        (new Plugin())($registration);
+
+        Assert::same($registration->hooks, [
+            \Rasuvaeff\Understudy\Psalm\SpecificationScope::class,
+            \Rasuvaeff\Understudy\Psalm\MatcherArgument::class,
+            \Rasuvaeff\Understudy\Psalm\SpecificationRules::class,
+            \Rasuvaeff\Understudy\Psalm\BuilderReturnType::class,
+            \Rasuvaeff\Understudy\Psalm\StaticBuilderReturnType::class,
+            \Rasuvaeff\Understudy\Psalm\CaptorRecorder::class,
+        ]);
+        Assert::same($registration->stubs, []);
+        $issue = new \Rasuvaeff\Understudy\Psalm\Issue\UnderstudyRestSuggestion('Suggestion', $env->location());
+        Assert::same(\Psalm\Config::getInstance()->getReportingLevelForIssue($issue), \Psalm\Config::REPORT_INFO);
+        \Psalm\Config::getInstance()->setCustomErrorLevel('UnderstudyRestSuggestion', \Psalm\Config::REPORT_SUPPRESS);
+        (new Plugin())($registration);
+        Assert::same(\Psalm\Config::getInstance()->getReportingLevelForIssue($issue), \Psalm\Config::REPORT_SUPPRESS);
+    }
+
     public function everyPsalmSourceFileIsLoadedByThePlugin(): void
     {
         $source = (string) file_get_contents(__DIR__ . '/../src/Psalm/Plugin.php');

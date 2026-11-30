@@ -68,15 +68,9 @@ final class SpecificationRules implements AfterExpressionAnalysisInterface
             return null;
         }
 
-        if (($expression instanceof FuncCall || $expression instanceof StaticCall)
-            && self::isSpecification($expression)
-        ) {
+        if (self::isSpecification($expression)) {
             self::checkSpecification($expression, $event, $source);
-
-            return null;
-        }
-
-        if ($expression instanceof MethodCall) {
+        } elseif ($expression instanceof MethodCall) {
             self::checkFluentCardinality($expression, $source);
         }
 
@@ -106,6 +100,7 @@ final class SpecificationRules implements AfterExpressionAnalysisInterface
             : $name->toString();
     }
 
+    /** @psalm-assert-if-true FuncCall|StaticCall $expression */
     private static function isSpecification(Expr $expression): bool
     {
         if ($expression instanceof FuncCall) {
@@ -130,10 +125,10 @@ final class SpecificationRules implements AfterExpressionAnalysisInterface
         // a whole protocol, and a mistake in its third step is the same
         // mistake as in its first. The non-closure arguments of `verify()`
         // are the cardinality, checked below.
-        $closures = array_values(array_filter(
+        $closures = array_filter(
             array_map(static fn(Arg $argument): Expr => $argument->value, $arguments),
             static fn(Expr $value): bool => $value instanceof Closure || $value instanceof ArrowFunction,
-        ));
+        );
 
         if ($closures === []) {
             return;
@@ -192,7 +187,7 @@ final class SpecificationRules implements AfterExpressionAnalysisInterface
     ): void {
         $body = ClosureShape::singleCall($closure);
 
-        if (!$body instanceof MethodCall || !$body->name instanceof Identifier) {
+        if (!$body instanceof MethodCall) {
             return;
         }
 
@@ -298,26 +293,13 @@ final class SpecificationRules implements AfterExpressionAnalysisInterface
     }
 
     /**
-     * Whether the union holds exactly one atomic type. Psalm 7.23 introduced
-     * `isSingleAtomic()` and deprecated `isSingle()` (removal in Psalm 8);
-     * older 6.x/7.x releases have only `isSingle()` with the same observable
-     * answer for one-atomic unions. The member name is picked at runtime and
-     * passed as a parameter, so an analyser on either side of 7.23 cannot
-     * resolve a method its own version does not define.
+     * Exactly one atomic type, using the public API shared by Psalm 6 and 7.
+     * `isSingle()` groups literals by kind and is deprecated in Psalm 7.24;
+     * the class checks below need the actual atomic count before reading one.
      */
     private static function isSingleAtomic(\Psalm\Type\Union $union): bool
     {
-        /** @var non-empty-string|null $member */
-        static $member = null;
-
-        $member ??= method_exists(\Psalm\Type\Union::class, 'isSingleAtomic')
-            ? 'isSingleAtomic'
-            : 'isSingle';
-
-        /** @var mixed $answer */
-        $answer = $union->{$member}();
-
-        return $answer === true;
+        return count($union->getAtomicTypes()) === 1;
     }
 
     /**
@@ -541,9 +523,9 @@ final class SpecificationRules implements AfterExpressionAnalysisInterface
         return [$minimum, $maximum];
     }
 
-    private static function literalInt(?Arg $argument): ?int
+    private static function literalInt(Arg $argument): ?int
     {
-        $value = $argument?->value;
+        $value = $argument->value;
 
         return $value instanceof Int_ ? $value->value : null;
     }
