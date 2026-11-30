@@ -272,7 +272,7 @@ final class SpecificationRules implements AfterExpressionAnalysisInterface
 
         $receiver = $types->getType($argument->var);
 
-        if (!$receiver instanceof \Psalm\Type\Union || !$receiver->isSingle()) {
+        if (!$receiver instanceof \Psalm\Type\Union || !$receiver->isSingleAtomic()) {
             return null;
         }
 
@@ -286,7 +286,7 @@ final class SpecificationRules implements AfterExpressionAnalysisInterface
 
         $held = $captor->type_params[0] ?? null;
 
-        if ($held === null || !$held->isSingle()) {
+        if ($held === null || !$held->isSingleAtomic()) {
             return null;
         }
 
