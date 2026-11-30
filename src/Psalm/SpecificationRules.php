@@ -307,13 +307,12 @@ final class SpecificationRules implements AfterExpressionAnalysisInterface
      */
     private static function isSingleAtomic(\Psalm\Type\Union $union): bool
     {
+        /** @var non-empty-string|null $member */
         static $member = null;
 
-        if ($member === null) {
-            $member = method_exists(\Psalm\Type\Union::class, 'isSingleAtomic')
-                ? 'isSingleAtomic'
-                : 'isSingle';
-        }
+        $member ??= method_exists(\Psalm\Type\Union::class, 'isSingleAtomic')
+            ? 'isSingleAtomic'
+            : 'isSingle';
 
         /** @var mixed $answer */
         $answer = $union->{$member}();
