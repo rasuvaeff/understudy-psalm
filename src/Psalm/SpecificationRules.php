@@ -272,7 +272,7 @@ final class SpecificationRules implements AfterExpressionAnalysisInterface
 
         $receiver = $types->getType($argument->var);
 
-        if (!$receiver instanceof \Psalm\Type\Union || !$receiver->isSingleAtomic()) {
+        if (!$receiver instanceof \Psalm\Type\Union || !self::isSingleAtomic($receiver)) {
             return null;
         }
 
@@ -286,7 +286,7 @@ final class SpecificationRules implements AfterExpressionAnalysisInterface
 
         $held = $captor->type_params[0] ?? null;
 
-        if ($held === null || !$held->isSingleAtomic()) {
+        if ($held === null || !self::isSingleAtomic($held)) {
             return null;
         }
 
@@ -295,6 +295,30 @@ final class SpecificationRules implements AfterExpressionAnalysisInterface
         return $object instanceof TNamedObject && $object->extra_types === [] && $object->value !== ''
             ? $object->value
             : null;
+    }
+
+    /**
+     * Whether the union holds exactly one atomic type. Psalm 7.23 introduced
+     * `isSingleAtomic()` and deprecated `isSingle()` (removal in Psalm 8);
+     * older 6.x/7.x releases have only `isSingle()` with the same observable
+     * answer for one-atomic unions. The member name is picked at runtime and
+     * passed as a parameter, so an analyser on either side of 7.23 cannot
+     * resolve a method its own version does not define.
+     */
+    private static function isSingleAtomic(\Psalm\Type\Union $union): bool
+    {
+        static $member = null;
+
+        if ($member === null) {
+            $member = method_exists(\Psalm\Type\Union::class, 'isSingleAtomic')
+                ? 'isSingleAtomic'
+                : 'isSingle';
+        }
+
+        /** @var mixed $answer */
+        $answer = $union->{$member}();
+
+        return $answer === true;
     }
 
     /**
