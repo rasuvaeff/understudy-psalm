@@ -77,6 +77,16 @@ final class ClosureShapeTest
         ];
     }
 
+    public function anUnknownCallbackIsOnePotentialInstanceCallAndNoKnownStaticCalls(): void
+    {
+        $shape = ClosureShape::of(new \PhpParser\Node\Expr\Variable('callback'));
+
+        Assert::same($shape->methodCalls, 1);
+        Assert::same($shape->staticCalls, 0);
+        Assert::same($shape->candidateCalls, 1);
+        Assert::null($shape->problem());
+    }
+
     public static function shapeProvider(): iterable
     {
         yield 'one call, arrow function' => ['when(fn () => $double->find(1));', null];
