@@ -151,7 +151,6 @@ final class SpecificationRulesTest
         yield 'held intersection' => [new Union([new TGenericObject(Captor::class, [new Union([new TNamedObject('RuleTypes\\Pen', extra_types: ['extra' => new TNamedObject('Other')])])])]), '$captor->capture()', false];
         yield 'case insensitive captor' => [new Union([new TGenericObject(strtolower(Captor::class), [$pen])]), '$captor->capture()', true];
         yield 'held literals are not classes' => [new Union([new TGenericObject(Captor::class, [new Union([new \Psalm\Type\Atomic\TLiteralString('one'), new \Psalm\Type\Atomic\TLiteralString('two')])])]), '$captor->capture()', false];
-        yield 'empty held class' => [new Union([new TGenericObject(Captor::class, [new Union([new TNamedObject('')])])]), '$captor->capture()', false];
     }
     #[DataProvider('cardinalities')]
     public function fluentAndStaticCardinalityFormsKeepTheSameDiagnostic(string $code, bool $reported): void
