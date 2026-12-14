@@ -84,11 +84,13 @@ trait MatcherReports
             ['InvalidArgument'],
         );
 
-        // The first rest call is the valid specification and contributes two
-        // per-parameter arity issues (`admitted`, `attemptId`) plus one
-        // mixed-argument issue to the control run. The second call is real and
-        // shares its source line; its reports must remain with the plugin
-        // enabled: exactly one call's worth of each survives.
+        // The specification's call — a valid `2` before its `Arg::rest()` —
+        // contributes one per-parameter arity issue (`attemptId`) and one
+        // mixed-argument issue to the control run; the real call shares the
+        // source line and contributes two and one. The plugin must silence the
+        // specification's share and leave the real call's exactly: the counts
+        // below distinguish the direction, so suppressing the real call
+        // instead of the specification fails them.
         //
         // The arity counts are taken on the per-parameter messages alone. Psalm
         // also emits an optional per-call summary line — "Too few arguments for
@@ -103,7 +105,7 @@ trait MatcherReports
         $ofType = static fn(string $type): \Closure => static fn(array $issue): bool => $onBoundary($issue)
             && $issue['type'] === $type;
 
-        Assert::same(count(array_filter($withoutReport, $perParameter)), 4);
+        Assert::same(count(array_filter($withoutReport, $perParameter)), 3);
         Assert::same(count(array_filter($withReport, $perParameter)), 2);
         Assert::same(count(array_filter($withoutReport, $ofType('MixedArgument'))), 2);
         Assert::same(count(array_filter($withReport, $ofType('MixedArgument'))), 1);
