@@ -67,11 +67,10 @@ trait MatcherReports
      */
     public function suppressionBoundariesAreLocatedByCall(): void
     {
-        $without = $this->typesIn(
-            $this->runPsalm('psalm-without-plugin.xml'),
-            'Boundary.php',
-        );
-        $with = $this->typesIn($this->runPsalm('psalm.xml'), 'Boundary.php');
+        $withoutReport = $this->runPsalm('psalm-without-plugin.xml');
+        $withReport = $this->runPsalm('psalm.xml');
+        $without = $this->typesIn($withoutReport, 'Boundary.php');
+        $with = $this->typesIn($withReport, 'Boundary.php');
 
         // The plugin must leave the captor diagnostic intact: the factory has
         // a Captor return type and is not itself a matcher.
@@ -85,26 +84,29 @@ trait MatcherReports
             ['InvalidArgument'],
         );
 
-        // The first rest call is the valid specification and contributes
-        // three arity issues plus one mixed-argument issue to the control run.
-        // The second call is real and shares its source line; its three arity
-        // issues and one argument issue must remain with the plugin enabled.
-        Assert::same(
-            count(array_filter($without, static fn(string $type): bool => $type === 'TooFewArguments')),
-            6,
-        );
-        Assert::same(
-            count(array_filter($with, static fn(string $type): bool => $type === 'TooFewArguments')),
-            3,
-        );
-        Assert::same(
-            count(array_filter($without, static fn(string $type): bool => $type === 'MixedArgument')),
-            2,
-        );
-        Assert::same(
-            count(array_filter($with, static fn(string $type): bool => $type === 'MixedArgument')),
-            1,
-        );
+        // The first rest call is the valid specification and contributes two
+        // per-parameter arity issues (`admitted`, `attemptId`) plus one
+        // mixed-argument issue to the control run. The second call is real and
+        // shares its source line; its reports must remain with the plugin
+        // enabled: exactly one call's worth of each survives.
+        //
+        // The arity counts are taken on the per-parameter messages alone. Psalm
+        // also emits an optional per-call summary line — "Too few arguments for
+        // method ... saw 2" — whose presence is its own business: psalm 7.38
+        // (2026-12-13) dropped it from the runs without the plugin, and whether
+        // the plugin run carries it differs between the CLI backend and the
+        // in-process backend this trait is shared by.
+        $onBoundary = static fn(array $issue): bool => str_ends_with($issue['file_name'], 'Boundary.php');
+        $perParameter = static fn(array $issue): bool => $onBoundary($issue)
+            && $issue['type'] === 'TooFewArguments'
+            && str_contains($issue['message'], 'expecting');
+        $ofType = static fn(string $type): \Closure => static fn(array $issue): bool => $onBoundary($issue)
+            && $issue['type'] === $type;
+
+        Assert::same(count(array_filter($withoutReport, $perParameter)), 4);
+        Assert::same(count(array_filter($withReport, $perParameter)), 2);
+        Assert::same(count(array_filter($withoutReport, $ofType('MixedArgument'))), 2);
+        Assert::same(count(array_filter($withReport, $ofType('MixedArgument'))), 1);
     }
 
     /**
