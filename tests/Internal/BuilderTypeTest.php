@@ -39,7 +39,7 @@ final class BuilderTypeTest
 
     public static function specifications(): iterable
     {
-        $typed = 'Rasuvaeff\\Understudy\\WhenBuilder<string>';
+        $typed = \Rasuvaeff\Understudy\WhenBuilder::class . '<string>';
         yield 'declared' => ['U::when(fn() => $double->name());', 'BuilderTypes\\Contract', $typed];
         yield 'property receiver' => ['U::when(fn() => $this->double->name());', 'BuilderTypes\\Contract', $typed];
         yield 'no argument' => ['U::when();', null, null];
@@ -60,6 +60,6 @@ final class BuilderTypeTest
         $env->types->setType($call->var, new Union([new TNamedObject('BuilderTypes\\Other', extra_types: ['contract' => new TNamedObject('BuilderTypes\\Contract')])]));
         $type = BuilderType::of($env->expression->getArgs(), \Rasuvaeff\Understudy\ExpectBuilder::class, $env->context, $env->codebase, $env->types);
 
-        Assert::same($type?->getId(), 'Rasuvaeff\\Understudy\\ExpectBuilder<string>');
+        Assert::same($type?->getId(), \Rasuvaeff\Understudy\ExpectBuilder::class . '<string>');
     }
 }
