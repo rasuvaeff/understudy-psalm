@@ -50,8 +50,8 @@ final class SpecificationRulesTest
     {
         yield 'verify without a closure' => ['\\Rasuvaeff\\Understudy\\verify($callback, times: 3, never: true);'];
         yield 'no closure' => ['\\Rasuvaeff\\Understudy\\when($unknown);'];
-        yield 'unknown receiver' => ['\\Rasuvaeff\\Understudy\\when(fn() => $unknown->number(\\Rasuvaeff\\Understudy\\Arg::string()));'];
-        yield 'nullsafe receiver' => ['\\Rasuvaeff\\Understudy\\when(fn() => $unknown?->number(\\Rasuvaeff\\Understudy\\Arg::string()));'];
+        yield 'unknown receiver' => ['\Rasuvaeff\Understudy\when(fn() => $unknown->number(\\' . \Rasuvaeff\Understudy\Arg::class . '::string()));'];
+        yield 'nullsafe receiver' => ['\Rasuvaeff\Understudy\when(fn() => $unknown?->number(\\' . \Rasuvaeff\Understudy\Arg::class . '::string()));'];
         yield 'dynamic method' => ['\\Rasuvaeff\\Understudy\\when(fn() => $unknown->$method());'];
         yield 'foreign function' => ['Other\\when(fn() => 1);'];
         yield 'dynamic function' => ['$verb(fn() => $unknown->number());'];
@@ -85,8 +85,8 @@ final class SpecificationRulesTest
         $wrong = 'This understudy specification cannot work: `Arg::string()` matches a value of type string, and this parameter accepts int. No argument can satisfy both, so the specification can never match.';
         yield 'wrong scalar matcher' => ['number', '\\Rasuvaeff\\Understudy\\Arg::string()', $wrong];
         yield 'right scalar matcher' => ['number', '\\Rasuvaeff\\Understudy\\Arg::int()', null];
-        yield 'extra argument without parameter type' => ['number', '1, \\Rasuvaeff\\Understudy\\Arg::string()', null];
-        yield 'untyped before typed parameter' => ['mixedParameters', '1, \\Rasuvaeff\\Understudy\\Arg::string()', $wrong];
+        yield 'extra argument without parameter type' => ['number', '1, \\' . \Rasuvaeff\Understudy\Arg::class . '::string()', null];
+        yield 'untyped before typed parameter' => ['mixedParameters', '1, \\' . \Rasuvaeff\Understudy\Arg::class . '::string()', $wrong];
         yield 'untyped parameter' => ['untyped', '\\Rasuvaeff\\Understudy\\Arg::string()', null];
         yield 'unknown method' => ['unknown', '\\Rasuvaeff\\Understudy\\Arg::string()', null];
         yield 'ordinary value' => ['number', '1', null];
@@ -181,7 +181,7 @@ final class SpecificationRulesTest
     #[DataProvider('restParameters')]
     public function restSuggestionsRespectTheRealRequiredAndVariadicParameters(string $declaration, bool $suggested): void
     {
-        $env = new HookEnvironment('\\Rasuvaeff\\Understudy\\when(fn() => $double->call(\\Rasuvaeff\\Understudy\\Arg::any(), \\Rasuvaeff\\Understudy\\Arg::any(), \\Rasuvaeff\\Understudy\\Arg::any()));');
+        $env = new HookEnvironment('\Rasuvaeff\Understudy\when(fn() => $double->call(\\' . \Rasuvaeff\Understudy\Arg::class . '::any(), \\' . \Rasuvaeff\Understudy\Arg::class . '::any(), \\' . \Rasuvaeff\Understudy\Arg::class . '::any()));');
         $env->scan('namespace RestTypes; interface Contract { public function call(' . $declaration . '): bool; }');
         $call = (new NodeFinder())->findFirstInstanceOf([$env->expression], MethodCall::class);
         $env->types->setType($call->var, new Union([new TNamedObject('RestTypes\\Contract')]));
@@ -235,7 +235,7 @@ final class SpecificationRulesTest
 
     public function sparseParserArgumentArraysAreNormalizedBeforeParameterLookup(): void
     {
-        $env = new HookEnvironment('\\Rasuvaeff\\Understudy\\when(fn() => $double->number(\\Rasuvaeff\\Understudy\\Arg::string()));');
+        $env = new HookEnvironment('\Rasuvaeff\Understudy\when(fn() => $double->number(\\' . \Rasuvaeff\Understudy\Arg::class . '::string()));');
         $env->scan(self::CONTRACTS);
         $call = (new NodeFinder())->findFirstInstanceOf([$env->expression], MethodCall::class);
         $call->args = [10 => $call->args[0]];
@@ -249,7 +249,7 @@ final class SpecificationRulesTest
 
     public function sparseParserArgumentArraysAreNormalizedBeforeReadingARestTail(): void
     {
-        $env = new HookEnvironment('\\Rasuvaeff\\Understudy\\when(fn() => $double->call(\\Rasuvaeff\\Understudy\\Arg::any(), \\Rasuvaeff\\Understudy\\Arg::any(), \\Rasuvaeff\\Understudy\\Arg::any()));');
+        $env = new HookEnvironment('\Rasuvaeff\Understudy\when(fn() => $double->call(\\' . \Rasuvaeff\Understudy\Arg::class . '::any(), \\' . \Rasuvaeff\Understudy\Arg::class . '::any(), \\' . \Rasuvaeff\Understudy\Arg::class . '::any()));');
         $env->scan('namespace RestTypes; interface Contract { public function call(int $one, int $two, int $three): bool; }');
         $call = (new NodeFinder())->findFirstInstanceOf([$env->expression], MethodCall::class);
         $call->args = array_combine([10, 20, 30], $call->args);

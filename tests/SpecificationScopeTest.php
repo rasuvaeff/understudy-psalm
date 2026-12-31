@@ -39,7 +39,7 @@ final class SpecificationScopeTest
         yield 'function' => ['\\Rasuvaeff\\Understudy\\when(fn() => $x->go());', true, false, false];
         yield 'aliased function' => ['use function Rasuvaeff\\Understudy\\expect as setup; setup(fn() => $x->go());', true, false, false];
         yield 'static' => ['\\Rasuvaeff\\Understudy\\Understudy::when(fn() => $x->go());', true, false, false];
-        yield 'alias' => ['use Rasuvaeff\\Understudy\\Understudy as U; U::expect(fn() => $x->go());', true, false, false];
+        yield 'alias' => ['use ' . \Rasuvaeff\Understudy\Understudy::class . ' as U; U::expect(fn() => $x->go());', true, false, false];
         yield 'dynamic function' => ['$call();', false, false, false];
         yield 'dynamic class' => ['$class::when();', false, false, false];
         yield 'dynamic method' => ['\\Rasuvaeff\\Understudy\\Understudy::$method();', false, false, false];
@@ -47,20 +47,20 @@ final class SpecificationScopeTest
         yield 'foreign static' => ['Other::when();', false, false, false];
         yield 'matcher' => ['\\Rasuvaeff\\Understudy\\Arg::int();', false, true, false];
         yield 'mixed case captor factory' => ['\\Rasuvaeff\\Understudy\\Arg::CaPtOr();', false, false, false];
-        yield 'mixed case rest' => ['$x->go(\\Rasuvaeff\\Understudy\\Arg::ReSt());', false, false, true];
+        yield 'mixed case rest' => ['$x->go(\\' . \Rasuvaeff\Understudy\Arg::class . '::ReSt());', false, false, true];
         yield 'captor factory' => ['\\Rasuvaeff\\Understudy\\Arg::captor();', false, false, false];
         yield 'foreign matcher' => ['Other\\Arg::int();', false, false, false];
         yield 'dynamic matcher' => ['\\Rasuvaeff\\Understudy\\Arg::$method();', false, false, false];
         yield 'first class callable' => ['\\Rasuvaeff\\Understudy\\when(...);', false, false, false];
-        yield 'method rest' => ['$x->go(1, \\Rasuvaeff\\Understudy\\Arg::rest());', false, false, true];
-        yield 'nullsafe rest' => ['$x?->go(\\Rasuvaeff\\Understudy\\Arg::rest());', false, false, true];
+        yield 'method rest' => ['$x->go(1, \\' . \Rasuvaeff\Understudy\Arg::class . '::rest());', false, false, true];
+        yield 'nullsafe rest' => ['$x?->go(\\' . \Rasuvaeff\Understudy\Arg::class . '::rest());', false, false, true];
         yield 'static rest' => ['Other::go(\\Rasuvaeff\\Understudy\\Arg::rest());', false, false, true];
-        yield 'function rest' => ['go(\\Rasuvaeff\\Understudy\\Arg::rest());', false, false, true];
-        yield 'not last' => ['$x->go(\\Rasuvaeff\\Understudy\\Arg::rest(), 1);', false, false, false];
+        yield 'function rest' => ['go(\\' . \Rasuvaeff\Understudy\Arg::class . '::rest());', false, false, true];
+        yield 'not last' => ['$x->go(\\' . \Rasuvaeff\Understudy\Arg::class . '::rest(), 1);', false, false, false];
         yield 'foreign rest' => ['$x->go(Other\\Arg::rest());', false, false, false];
         yield 'rest dynamic class' => ['$x->go($class::rest());', false, false, false];
-        yield 'rest dynamic name' => ['$x->go(\\Rasuvaeff\\Understudy\\Arg::$method());', false, false, false];
-        yield 'different matcher last' => ['$x->go(\\Rasuvaeff\\Understudy\\Arg::any());', false, false, false];
+        yield 'rest dynamic name' => ['$x->go(\\' . \Rasuvaeff\Understudy\Arg::class . '::$method());', false, false, false];
+        yield 'different matcher last' => ['$x->go(\\' . \Rasuvaeff\Understudy\Arg::class . '::any());', false, false, false];
     }
 
     public function resetDropsAllThreeIndexes(): void

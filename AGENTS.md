@@ -24,6 +24,12 @@ through `extra.psalm.pluginClass`.
    carries `psalm-without-plugin.xml`.
 4. **Preserve the public contract.** Update README + README.ru + tests with
    any change to what is reported.
+- **CI steps live in [`rasuvaeff/ci`](https://github.com/rasuvaeff/ci).** The
+  workflows here keep the jobs, their names and the PHP matrix, and call
+  `rasuvaeff/ci/<action>@v1`. Fix a step there, not here. Job names are
+  required checks and `release.yml` looks them up: do not rename them. Any
+  other `uses:` must reference a 40-char commit SHA with a `# vN` comment.
+  Verify with `zizmor --persona=auditor .github/`.
 
 ## Commands
 
